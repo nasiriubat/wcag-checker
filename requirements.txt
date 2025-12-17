@@ -1,0 +1,10 @@
+flask
+flask-sqlalchemy
+playwright
+axe-core-python
+openai
+beautifulsoup4
+requests
+pandas
+python-dotenv
+lxml

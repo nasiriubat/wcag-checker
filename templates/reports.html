@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1"><i class="fas fa-list me-2"></i>All Reports</h2>
+        <p class="text-muted mb-0">View and manage all your WCAG scan reports</p>
+    </div>
+    <a href="/" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>New Scan
+    </a>
+</div>
+
+{% if scans %}
+<div class="card card-custom p-4">
+    <div class="table-responsive">
+        <table id="reportsTable" class="table table-hover" style="width:100%">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Target URL</th>
+                    <th>Type</th>
+                    <th>Pages</th>
+                    <th>High Risk</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for scan in scans %}
+                <tr>
+                    <td>{{ scan.id }}</td>
+                    <td>
+                        <a href="/scan/{{ scan.id }}" class="text-decoration-none fw-bold">
+                            {{ scan.target_url }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary">{{ scan.scan_type|title }}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-info">
+                            <i class="fas fa-file-alt me-1"></i>{{ scan.results|length }}
+                        </span>
+                    </td>
+                    <td>
+                        {% set high_risk = scan.results|selectattr('risk_level', 'equalto', 'high')|list|length %}
+                        {% if high_risk > 0 %}
+                        <span class="badge bg-danger">
+                            <i class="fas fa-exclamation-triangle me-1"></i>{{ high_risk }}
+                        </span>
+                        {% else %}
+                        <span class="badge bg-success">0</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if scan.status == 'completed' %}
+                        <span class="badge bg-success">
+                            <i class="fas fa-check-circle me-1"></i>Completed
+                        </span>
+                        {% elif scan.status == 'failed' %}
+                        <span class="badge bg-danger">
+                            <i class="fas fa-times-circle me-1"></i>Failed
+                        </span>
+                        {% elif scan.status == 'running' %}
+                        <span class="badge bg-warning text-dark">
+                            <i class="fas fa-spinner fa-spin me-1"></i>Running
+                        </span>
+                        {% else %}
+                        <span class="badge bg-secondary">
+                            <i class="fas fa-clock me-1"></i>{{ scan.status|title }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <small class="text-muted">
+                            {{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </small>
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="/scan/{{ scan.id }}" class="btn btn-primary" title="View Results">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if scan.status == 'completed' %}
+                            <a href="/scan/{{ scan.id }}/export/pdf" class="btn btn-danger" title="PDF Report" target="_blank">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                            <a href="/scan/{{ scan.id }}/export/csv" class="btn btn-success" title="Export CSV">
+                                <i class="fas fa-file-csv"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card card-custom p-5 text-center">
+    <div class="mb-3">
+        <i class="fas fa-inbox fa-4x text-muted"></i>
+    </div>
+    <h4 class="mb-2">No Reports Yet</h4>
+    <p class="text-muted mb-4">Start your first WCAG accessibility scan to generate reports.</p>
+    <a href="/" class="btn btn-primary btn-lg">
+        <i class="fas fa-plus me-2"></i>Start New Scan
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function () {
+        $('#reportsTable').DataTable({
+            order: [[0, 'desc']],
+            pageLength: 25,
+            language: {
+                search: "Search reports:",
+                lengthMenu: "Show _MENU_ reports per page",
+                info: "Showing _START_ to _END_ of _TOTAL_ reports",
+                infoEmpty: "No reports available",
+                infoFiltered: "(filtered from _MAX_ total reports)"
+            }
+        });
+    });
+</script>
+{% endblock %}
+

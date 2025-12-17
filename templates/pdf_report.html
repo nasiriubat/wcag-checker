@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>WCAG Accessibility Report</title>
+    <style>
+        @page {
+            margin: 2cm;
+        }
+
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .header {
+            border-bottom: 3px solid #6366f1;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #6366f1;
+            font-size: 24pt;
+            margin: 0 0 10px 0;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 12pt;
+            margin: 0;
+        }
+
+        .summary {
+            background-color: #f9fafb;
+            border-left: 4px solid #6366f1;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+
+        .summary-item {
+            margin: 8px 0;
+            font-size: 10pt;
+        }
+
+        .summary-label {
+            font-weight: bold;
+            color: #555;
+            display: inline-block;
+            width: 140px;
+        }
+
+        .summary-value {
+            color: #333;
+        }
+
+        .section-title {
+            color: #1f2937;
+            font-size: 16pt;
+            font-weight: bold;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 8px;
+        }
+
+        .high-risk {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .medium-risk {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        .low-risk {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            font-size: 10pt;
+        }
+
+        th {
+            background-color: #6366f1;
+            color: white;
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            border: 1px solid #e5e7eb;
+            padding: 8px;
+            text-align: left;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+
+        .risk-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 9pt;
+        }
+
+        .risk-high-badge {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .risk-medium-badge {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .risk-low-badge {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
+            color: #666;
+            font-size: 9pt;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>WCAG Accessibility Compliance Report</h1>
+        <p class="subtitle">Web Content Accessibility Guidelines (WCAG) Assessment</p>
+    </div>
+
+    <div class="summary">
+        <div class="summary-item">
+            <span class="summary-label">Target URL:</span>
+            <span class="summary-value">{{ scan.target_url }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Scan Type:</span>
+            <span class="summary-value">{{ scan.scan_type|title }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Scan Date:</span>
+            <span class="summary-value">{{ scan.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Pages Scanned:</span>
+            <span class="summary-value">{{ scan.urls_scanned }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Total Results:</span>
+            <span class="summary-value">{{ scan.results|length }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">High Risk Pages:</span>
+            <span class="summary-value high-risk">{{ scan.results|selectattr('risk_level', 'equalto', 'high')|list|length }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Medium Risk Pages:</span>
+            <span class="summary-value medium-risk">{{ scan.results|selectattr('risk_level', 'equalto', 'medium')|list|length }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Low Risk Pages:</span>
+            <span class="summary-value low-risk">{{ scan.results|selectattr('risk_level', 'equalto', 'low')|list|length }}</span>
+        </div>
+    </div>
+
+    {% set high_risk_results = scan.results|selectattr('risk_level', 'equalto', 'high')|list %}
+    {% if high_risk_results %}
+    <div class="section-title">High Risk Pages (Requires Immediate Attention)</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 60%;">URL</th>
+                <th style="width: 15%;">Violations</th>
+                <th style="width: 15%;">Risk Score</th>
+                <th style="width: 10%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in high_risk_results %}
+            <tr>
+                <td style="word-break: break-all;">{{ result.url }}</td>
+                <td><strong class="high-risk">{{ result.violation_count }}</strong></td>
+                <td>{{ result.risk_score }}</td>
+                <td>{{ result.status_code }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% set medium_risk_results = scan.results|selectattr('risk_level', 'equalto', 'medium')|list %}
+    {% if medium_risk_results %}
+    <div class="section-title">Medium Risk Pages</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 60%;">URL</th>
+                <th style="width: 15%;">Violations</th>
+                <th style="width: 15%;">Risk Score</th>
+                <th style="width: 10%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in medium_risk_results %}
+            <tr>
+                <td style="word-break: break-all;">{{ result.url }}</td>
+                <td><strong class="medium-risk">{{ result.violation_count }}</strong></td>
+                <td>{{ result.risk_score }}</td>
+                <td>{{ result.status_code }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <div class="section-title">Complete Scan Results</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 55%;">URL</th>
+                <th style="width: 15%;">Risk Level</th>
+                <th style="width: 15%;">Violations</th>
+                <th style="width: 15%;">Status Code</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in scan.results %}
+            <tr>
+                <td style="word-break: break-all;">{{ result.url }}</td>
+                <td>
+                    <span class="risk-badge {% if result.risk_level == 'high' %}risk-high-badge{% elif result.risk_level == 'medium' %}risk-medium-badge{% else %}risk-low-badge{% endif %}">
+                        {{ result.risk_level|upper }}
+                    </span>
+                </td>
+                <td>{{ result.violation_count }}</td>
+                <td>{{ result.status_code }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>Generated by WCAG Checker on {{ scan.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        <p>This report provides an overview of WCAG compliance issues found during the accessibility scan.</p>
+        <p>For detailed violation information, please refer to the individual page reports in the web interface.</p>
+    </div>
+</body>
+
+</html>
